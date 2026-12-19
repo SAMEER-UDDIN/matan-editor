@@ -1,0 +1,34 @@
+﻿# Ignore study downloads, raw footage and renders
+/references/*
+/raw/*
+/exports/*
+!/references/.gitkeep
+!/raw/.gitkeep
+!/exports/.gitkeep
+
+# Secrets
+.env
+.env.*
+
+# Video, audio and project render files
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.m4v
+*.m4a
+*.wav
+*.mp3
+*.prproj.lock
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
