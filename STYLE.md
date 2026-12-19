@@ -1,6 +1,6 @@
 ﻿# STYLE.md (draft, waiting for Matan's approval)
 
-House style for Matan's Shorts, learned from the 8 latest Shorts on @KaiCenatLive
+House style for Matan's Shorts, learned from the 16 latest Shorts on @KaiCenatLive
 (studied 2026-12-19). The reference channel is only a style example; never reuse its footage.
 
 How it was measured: yt-dlp was blocked by YouTube's bot check, so each short was
@@ -10,8 +10,13 @@ moments, frame-by-frame (1/30 s) checks of caption changes, and pixel measuremen
 caption size, position and colour. Audio could not be captured, so the audio section is
 marked as unmeasured.
 
-Shorts studied: WatrHw81o3s, T3N7bh52fDY, G9II4o4JKVM, LjkNUCj8BAg, 3zbZN3103xA,
-uBQBK_AQIUo, JHnliNLIA4w, kNUKpv6AZ34.
+Shorts studied (newest first): WatrHw81o3s, T3N7bh52fDY, G9II4o4JKVM, LjkNUCj8BAg,
+3zbZN3103xA, uBQBK_AQIUo, JHnliNLIA4w, kNUKpv6AZ34, vW6bh-OVsr8, RA0tfZAT1wE,
+-qNgwwkt_xI, _hjNj3P1Xoc, bG4zn5hUZGs, _BKTNnY-m9U, oQbDwcRwRcM, Z-zmFoMQih0.
+
+**Before/after example:** Z-zmFoMQih0 is the same moment as kNUKpv6AZ34 posted almost
+raw (23.7 s, no captions, no cuts). The edited version is 18.7 s: about 21% trimmed,
+cut on every pause, captions and a colour pulse added. That gap is what this style adds.
 
 ---
 
@@ -19,22 +24,24 @@ uBQBK_AQIUo, JHnliNLIA4w, kNUKpv6AZ34.
 
 | Setting | Value |
 |---|---|
-| Resolution | 1080 x 1920, 9:16 |
-| Length | 13 to 25 s typical (measured 4.9, 13.1, 14.3, 17.2, 18.7, 18.8, 22.1, 24.9 s). Target **15 to 22 s**. |
+| Resolution | 1080 x 1920, 9:16, 30 fps |
+| Length | Measured 4.9 to 24.9 s across the 15 edited shorts, median **14.5 s**. Target **12 to 20 s**. |
 | Content | One single moment or story per short. Nothing else. |
+| Trim | Expect to cut about 20% of the raw moment (pauses, "um"s, setup). |
 
 ## 2. Hook (first 0 to 3 s)
 
 - **Cold open.** Start mid-action on the first spoken word or the funniest moment. No intro, no logo, no title card.
 - A caption is on screen from **frame 0**.
-- First cut lands at 0.7 to 1.0 s in most shorts (5 of 8), so the opening shot is short.
-- Title-style text (e.g. "Kai Cenat Tries..."), if any, lives in the YouTube title, not on the video.
+- First cut or punch-in lands at 0.6 to 1.6 s in most shorts, so the opening shot is short.
+- Common openers: (a) a wide shot of the whole scene with blurred fill, then punch in; (b) a split screen of the person and who they're talking to; (c) a narrative action tag over the action (e.g. `*GREETS KAI*`).
+- Title-style text lives in the YouTube title, not on the video.
 
 ## 3. Pacing and cuts
 
 | Measure | Value |
 |---|---|
-| Average shot length | **~1.6 s** (per short: 0.97, 1.02, 1.15, 1.58, 1.70, 1.87, 1.88; one talking-head story 4.1) |
+| Average shot length | **~1.2 to 1.9 s** in most shorts (median 1.35 s). Talking-story shorts run 3 to 4 s per shot, broken up by punch-ins. |
 | Shortest shots | 0.1 to 0.3 s (fast reaction bursts) |
 | Cut type | Hard jump cuts. Silences, "um"s and dead air removed. |
 
@@ -46,44 +53,51 @@ uBQBK_AQIUo, JHnliNLIA4w, kNUKpv6AZ34.
 
 | Property | Value |
 |---|---|
-| Words per caption | **1 word** at a time (word-by-word, synced to speech) |
-| Case | ALL CAPS |
+| Words per caption | **1 word** most of the time, **2 words** for short pairs ("I GOT", "A QUESTION", "OVER HERE!"). Never a full line. |
+| Case | ALL CAPS, with punctuation kept (`ME?`, `WHAT?!`, `STREAM!`) |
 | Font | Condensed bold sans, **Bebas Neue** look (fallback: Anton) |
 | Size | Cap height **75 to 82 px** on a 1920 px tall frame, about **110 to 115 px** font size in Bebas Neue |
-| Position | Horizontally centred, vertical centre at **50%** of frame height |
-| Main colour | White **#FFFFFF** |
-| Highlight colour | Yellow **#FFF200** on emphasis words (names, key nouns, punchlines, questions like "COMFORTABLE?") |
-| Second speaker colour | Purple/magenta (about **#D94CFF**) when a second person talks, so viewers can tell who is speaking |
+| Position | Horizontally centred, vertical centre at **50%** of frame height (see layout rules below) |
 | Outline | Thick black stroke, about **8 to 10 px** |
 | Shadow | Hard black drop shadow down-right, about **10 to 12 px** offset, no blur |
 | Animation | **None.** Words hard-cut in and out on the exact frame. No pop, bounce or fade. |
 | Emojis | None in the video (they go in the title) |
 
+**Colour = who is speaking** (confirmed across 16 shorts):
+
+| Speaker | Colour |
+|---|---|
+| Main person (the channel's star) | White **#FFFFFF** |
+| Second speaker | Yellow **#FFF200** |
+| Third speaker | Purple/pink (about **#D94CFF** to **#E07BFF**) |
+| Narrative/action tag in a silent stretch | White, yellow or red **#FF2A2A** (red for the key action, e.g. `*GREETS KAI*`) |
+
 Rules:
-- **Sound tags** describe non-speech moments in asterisks, same font: `*LAUGHING*`, `*SHOCKED*`, `*CONFUSED*`, `*CRASH OUT*`, `*TRIES ON*`, `*JUMPING*`, `*SNOWBALL*`, `*KIDS COSTUME*`, `*WTF*`, `*COOKED*`, `*NEW CAR*`. Usually white, held 0.5 to 2 s over the action.
+- **Sound and action tags** in asterisks, same font, describe non-speech moments: `*LAUGHING*`, `*SHOCKED*`, `*SCREAMING*`, `*HYPED*`, `*CONFUSED*`, `*CRASH OUT*`, `*THINKING*`, `*COOKED*`, `*GGS*`. Held 0.5 to 2 s over the action.
+- **Silent stretches tell the story with tags**: when nobody talks, a run of tags narrates what happens (`*GREETS KAI*` → `*PEDRO PASCAL*` → `*IGNORES KAI*` → `*SITS*` → `*IGNORING*` → `*SIGNALS*`).
 - **Censor profanity** by replacing a vowel with `*`: `SH*T`, `D*AD`, `P*SSY`, `N*GGA`.
-- Long words simply stay on longer (about 0.3 to 0.6 s); short words can flash for 0.1 to 0.2 s.
-- In a split-screen layout the caption sits on the seam (50%). In a wide layout with a blurred band, it can move up to about 17% from the top so it stays over the picture.
+- Long words stay on longer (about 0.3 to 0.6 s); short words can flash for 0.1 to 0.2 s.
+- **Position by layout:** full-screen → 50%. Split screen → on the seam at 50%. Wide shot with blurred bands → over the picture, about **17 to 22% from the top**.
 
 ## 5. Zooms, punch-ins, transitions, effects
 
 - **Punch-ins:** hard cut to a tighter crop of the same shot (no animated zoom). Used constantly to make one camera look like two.
-- **White flash:** on the biggest reaction, a 0.1 to 0.2 s white flash into the reaction close-up (seen in T3N7bh52fDY at 13.5 s, LjkNUCj8BAg at 9.3 s, uBQBK_AQIUo at 16.0 s).
-- **Green colour pulse:** on a hype word (e.g. "MARVEL", "YEAH"), the whole frame gets a strong green/yellow tint that ramps in over about 0.1 s, holds about 0.3 s and fades out by about 0.7 s. Use at most 1 to 2 times per short.
-- **Red tint:** a red-graded close-up for "cooked"/defeat reactions (JHnliNLIA4w).
+- **White flash:** on the biggest reaction, a 0.1 to 0.2 s white flash into the reaction close-up (seen in 5 of 16 shorts, e.g. T3N7bh52fDY at 13.5 s, RA0tfZAT1wE at 6.7 and 9.8 s).
+- **Colour pulse:** on a hype word, the whole frame gets a strong tint that ramps in over about 0.1 s, holds about 0.3 s and fades out by about 0.7 s. **Green** for hype (e.g. "MARVEL", "YEAH"), **red** for a punchline or roast (e.g. "SHORT" in RA0tfZAT1wE). Use at most 1 to 3 times per short.
+- **Red tint:** a red-graded close-up for "cooked" or defeat reactions (JHnliNLIA4w).
 - No swipe, spin or glitch transitions. No camera shake added in edit (the shake is natural handheld footage).
 
 ## 6. Layouts and framing
 
 1. **Full-screen 9:16 crop** (default): crop the source to fill the frame, subject centred.
-2. **Wide shot with blurred fill:** when the source is 16:9 and the wide view matters, scale it to fill the width and fill the empty band (about 15 to 18% at bottom or top) with a blurred, zoomed copy of the same footage. Used for openings and to show the whole room.
-3. **Split screen 50/50 (top and bottom):** two people reacting to each other, or the streamer on top and the footage they're talking about on the bottom. Caption on the seam.
+2. **Wide shot with blurred fill:** for 16:9 sources when the whole scene matters (openers, group shots). Scale the footage to fill the width and fill the empty bands (about 15 to 25% total, top and/or bottom) with a blurred, zoomed copy of the same footage.
+3. **Split screen 50/50 (top and bottom):** two people reacting to each other (person top, the people they're talking to bottom), or the streamer on top and what they're talking about on the bottom. Caption on the seam.
 
 ## 7. B-roll, sources and on-screen graphics
 
-- No b-roll from outside the moment, no maps, no screenshots, no news banners.
-- When the story refers to another moment, that footage goes in the bottom half of a split screen.
-- No lower thirds, no title banners, no progress bar.
+- No b-roll from outside the story. No maps, news banners or lower thirds.
+- When someone mentions something (a meme, a product, another clip), show it **in the bottom half of a split screen**: a still image, a screenshot or the clip itself (RA0tfZAT1wE shows a meme still and a Funko product image).
+- No title banners, no progress bar.
 - Live-stream overlays already in the source (viewer count, chat box) are left in.
 
 ## 8. Colour and look
@@ -96,23 +110,27 @@ Rules:
 Audio could not be captured in the browser, so this section is a placeholder until a
 short can be studied with sound:
 - Original audio from the moment, no voiceover.
-- To confirm: background music, sound effects on the flash/pulse moments, and loudness (suggested target -14 LUFS, speech peaks around -6 dB).
+- Default until confirmed: no background music, a short "whoosh" or impact sound on the white flash, loudness about -14 LUFS with speech peaks around -6 dB.
 
 ## 10. Ending
 
 - **No CTA, no outro, no end card.** The short ends right after the punchline or reaction, often on the last word.
 - Endings are abrupt so the short loops back into the cold open.
-- Optional: a zoom-out to the wide shot with blurred fill for the final second (JHnliNLIA4w).
+- Optional: a zoom-out to the wide shot with blurred fill for the final second (JHnliNLIA4w, bG4zn5hUZGs).
 
 ---
 
 ## Example frames (local only, not in git)
 
 `references/frames/`:
-- `01_hook_captions.jpg`: first 3 s of a short, one-word captions, white and yellow
+- `01_hook_captions.jpg`: first 3 s of a short, one-word captions
 - `01_caption_closeup.jpg`: caption size, stroke and shadow up close
 - `02_flash_punchin_reaction.jpg`: white flash into a `*SHOCKED*` close-up, `SH*T` censoring
 - `03_sound_tags_layout.png`: sound tags and the wide shot with blurred fill
-- `04_split_screen_speaker_colors.jpg`: split screen, purple captions for the second speaker
+- `04_split_screen_speaker_colors.jpg`: split screen, purple captions for another speaker
 - `05_green_color_pulse.jpg`: green colour pulse on "MARVEL"
 - `07_cinematic_censor.jpg`: censored words, red-tint reaction, zoom-out ending
+- `08_edited_version.jpg` and `16_raw_unedited_same_moment_as_08.jpg`: before/after of the same moment
+- `10_red_pulse_split_images.jpg`: red colour pulse, split screen showing a meme and a product image
+- `12_action_tags_silent.jpg`: a silent stretch told with action tags, including red
+- `13_speaker_colors_wide_blur.jpg`: white for the main person, yellow for the second speaker, wide layout with the caption near the top
