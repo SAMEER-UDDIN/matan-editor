@@ -1,0 +1,29 @@
+﻿{
+  "source": "raw/tarczynski.mp4",
+  "output": "exports/tarczynski-gray-aliens.mp4",
+  "words": "raw/tarczynski.words.json",
+  "speakers": {"M": "white", "D": "yellow"},
+  "default_speaker": "D",
+  "speaker_ranges": [[2525.70, 2527.95, "M"], [2534.90, 2536.10, "M"]],
+  "segments": [
+    {"in": 2522.95, "out": 2524.20, "layout": "full", "cx": 0.30, "cy": 0.50, "zoom": 1.0},
+    {"in": 2524.20, "out": 2525.72, "layout": "full", "cx": 0.30, "cy": 0.38, "zoom": 1.35},
+    {"in": 2525.74, "out": 2527.90, "layout": "full", "cx": 0.13, "cy": 0.40, "zoom": 1.25},
+    {"in": 2529.30, "out": 2530.98, "layout": "full", "cx": 0.47, "cy": 0.40, "zoom": 1.25},
+    {"in": 2530.98, "out": 2532.15, "layout": "full", "cx": 0.47, "cy": 0.33, "zoom": 1.6},
+    {"in": 2534.95, "out": 2536.08, "layout": "full", "cx": 0.13, "cy": 0.40, "zoom": 1.25},
+    {"in": 2536.15, "out": 2537.85, "layout": "full", "cx": 0.45, "cy": 0.40, "zoom": 1.25},
+    {"in": 2537.95, "out": 2539.97, "layout": "wide", "fit": 0.55, "cx": 0.30, "cy": 0.45, "fy": 0.5},
+    {"in": 2543.85, "out": 2544.82, "layout": "full", "cx": 0.47, "cy": 0.33, "zoom": 1.6},
+    {"in": 2544.85, "out": 2545.98, "layout": "full", "cx": 0.45, "cy": 0.40, "zoom": 1.25},
+    {"in": 2546.00, "out": 2547.40, "layout": "full", "cx": 0.45, "cy": 0.33, "zoom": 1.6}
+  ],
+  "tags": [],
+  "effects": [
+    {"type": "pulse", "at_src": 2530.60, "color": "green"},
+    {"type": "flash", "at_src": 2543.85},
+    {"type": "pulse", "at_src": 2545.30, "color": "green", "strength": 0.8}
+  ],
+  "censor": true,
+  "max_words": 2
+}

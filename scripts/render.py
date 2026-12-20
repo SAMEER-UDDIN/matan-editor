@@ -239,7 +239,7 @@ def main():
     ap.add_argument("--preview", action="store_true", help="fast low-quality encode")
     a = ap.parse_args()
     os.chdir(ROOT)
-    plan = json.load(open(a.plan, encoding="utf-8"))
+    plan = json.load(open(a.plan, encoding="utf-8-sig"))
     segs = plan["segments"]
     src = plan["source"]
     sw, sh = probe(src)
@@ -267,11 +267,17 @@ def main():
         if fx["type"] == "flash":
             fl.append(f"color=white:s={W}x{H}:r={FPS}:d=0.25,format=rgba,fade=t=out:st=0.06:d=0.18:alpha=1,"
                       f"setpts=PTS+{ev(at)}/TB[fx{k}]")
-        else:  # colour pulse: ramp in 0.1 s, hold 0.3 s, out 0.3 s
-            c = PULSE.get(fx.get("color", "green"), PULSE["green"])
-            fl.append(f"color={c}:s={W}x{H}:r={FPS}:d=0.7,format=rgba,colorchannelmixer=aa={fx.get('strength', 0.42)},"
-                      f"fade=t=in:st=0:d=0.1:alpha=1,fade=t=out:st=0.4:d=0.3:alpha=1,setpts=PTS+{ev(at)}/TB[fx{k}]")
-        fl.append(f"[{cur}][fx{k}]overlay=0:0:eof_action=pass[e{k}]")
+            fl.append(f"[{cur}][fx{k}]overlay=0:0:eof_action=pass[e{k}]")
+        else:  # colour pulse: tint the picture (keeps detail), soft 0.1 s in, 0.3 s full, 0.3 s out
+            s = fx.get("strength", 1.0)
+            if fx.get("color", "green") == "red":
+                full = f"rr={1 + .35 * s:.2f}:gg={1 - .45 * s:.2f}:bb={1 - .45 * s:.2f}"
+                soft = f"rr={1 + .15 * s:.2f}:gg={1 - .2 * s:.2f}:bb={1 - .2 * s:.2f}"
+            else:
+                full = f"rr={1 - .45 * s:.2f}:gg={1 + .25 * s:.2f}:bb={1 - .55 * s:.2f}:rg={.15 * s:.2f}"
+                soft = f"rr={1 - .2 * s:.2f}:gg={1 + .1 * s:.2f}:bb={1 - .25 * s:.2f}"
+            fl.append(f"[{cur}]colorchannelmixer={full}:enable='between(t,{ev(at + .1)},{ev(at + .4)})',"
+                      f"colorchannelmixer={soft}:enable='between(t,{ev(at)},{ev(at + .1)})+between(t,{ev(at + .4)},{ev(at + .7)})'[e{k}]")
         cur = f"e{k}"
 
     ass_ff = ass_path.replace("\\", "/").replace(":", "\\:")

@@ -26,7 +26,19 @@ def extract_audio(src, start, end, dst):
     subprocess.run(cmd, check=True)
 
 
+def add_cuda_dlls():
+    """On Windows, make the pip-installed NVIDIA libraries (cuBLAS, cuDNN) findable."""
+    import glob
+    import site
+    for sp in site.getsitepackages() + [site.getusersitepackages()]:
+        for d in glob.glob(os.path.join(sp, "nvidia", "*", "bin")):
+            os.environ["PATH"] = d + os.pathsep + os.environ["PATH"]
+            if hasattr(os, "add_dll_directory"):
+                os.add_dll_directory(d)
+
+
 def load_model(name):
+    add_cuda_dlls()
     from faster_whisper import WhisperModel
     try:
         return WhisperModel(name, device="cuda", compute_type="float16"), "cuda"
@@ -54,7 +66,11 @@ def main():
         extract_audio(a.video, a.start, a.end, wav)
         model, dev = load_model(a.model)
         print(f"transcribing on {dev}...", file=sys.stderr)
-        segs, _ = model.transcribe(wav, language=a.lang, word_timestamps=True, vad_filter=True)
+        import wave
+        import numpy as np
+        with wave.open(wav) as wf:  # pass samples directly (avoids PyAV version issues)
+            audio = np.frombuffer(wf.readframes(wf.getnframes()), np.int16).astype(np.float32) / 32768.0
+        segs, _ = model.transcribe(audio, language=a.lang, word_timestamps=True, vad_filter=True)
         words, lines = [], []
         for seg in segs:
             lines.append(f"[{fmt(seg.start + a.start)}] {seg.text.strip()}")
