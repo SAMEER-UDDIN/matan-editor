@@ -233,6 +233,76 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return head + "\n".join(lines) + "\n", caps
 
 
+def detect_face(src, t0, t1, hint_x, sw, sh):
+    """Find the face nearest hint_x (0..1) in a few frames of [t0, t1]. Returns (fx, fy, fh) normalised, or None."""
+    import cv2
+    casc = [cv2.CascadeClassifier(cv2.data.haarcascades + n)
+            for n in ("haarcascade_frontalface_default.xml", "haarcascade_profileface.xml")]
+    hits = []
+    for t in (t0 + (t1 - t0) * f for f in (0.2, 0.5, 0.8)):
+        out = subprocess.run(["ffmpeg", "-v", "error", "-ss", ev(t), "-i", src, "-frames:v", "1",
+                              "-f", "image2pipe", "-vcodec", "png", "-"], capture_output=True, check=True).stdout
+        import numpy as np
+        img = cv2.imdecode(np.frombuffer(out, np.uint8), cv2.IMREAD_GRAYSCALE)
+        faces = []
+        for c in casc:
+            for flip in (False, True):
+                g = cv2.flip(img, 1) if flip else img
+                for (x, y, w, h) in c.detectMultiScale(g, 1.1, 6, minSize=(int(sh * .05), int(sh * .05))):
+                    if flip:
+                        x = img.shape[1] - x - w
+                    faces.append(((x + w / 2) / sw, (y + h / 2) / sh, h / sh))
+        if faces:
+            hits.append(min(faces, key=lambda f: abs(f[0] - hint_x)))
+    if not hits:
+        return None
+    hits.sort(key=lambda f: f[0])
+    return hits[len(hits) // 2]
+
+
+def autoframe(plan, src, sw, sh):
+    """Segments with "face": <x hint> get cx/cy so that face is centred, eyes about 1/3 down the frame."""
+    cache_path = os.path.splitext(plan["output"])[0] + ".faces.json"
+    cache = json.load(open(cache_path)) if os.path.exists(cache_path) else {}
+    for s in plan["segments"]:
+        targets = [s] if "face" in s else []
+        targets += [s[k] for k in ("top", "bottom") if isinstance(s.get(k), dict) and "face" in s[k]]
+        for tg in targets:
+            key = f"{s['in']:.2f}-{s['out']:.2f}-{tg['face']}"
+            if key not in cache:
+                cache[key] = detect_face(src, s["in"], s["out"], tg["face"], sw, sh)
+            f = cache[key]
+            if not f:
+                print(f"no face found {key}, keeping hint", file=sys.stderr)
+                tg.setdefault("cx", tg["face"])
+                continue
+            fx, fy, fh = f
+            z = tg.get("zoom", 1.0)
+            out_h = 1.0 if tg is s else 0.5      # share of the frame this crop fills
+            k = max((W / sw), (H * out_h / sh)) * z
+            crop_h = H * out_h / k / sh           # crop height as share of source height
+            tg["cx"] = fx
+            tg["cy"] = fy - tg.get("eye", 0.34) * crop_h + crop_h / 2
+            tg["cy"] = min(max(tg["cy"], 0), 1)
+            print(f"face {key}: x={fx:.3f} y={fy:.3f} -> cx={tg['cx']:.3f} cy={tg['cy']:.3f}", file=sys.stderr)
+    json.dump(cache, open(cache_path, "w"))
+
+
+def tint_matrix(rgb, amount, gain=1.15):
+    """colorchannelmixer args blending the picture toward a one-colour (duotone) version of itself."""
+    a = 1 - amount
+    lum = (.299, .587, .114)
+    rows = []
+    for ch, c in zip("rgb", rgb):
+        for src_ch, l in zip("rgb", lum):
+            v = amount * c * gain * l + (a if ch == src_ch else 0)
+            rows.append(f"{ch}{src_ch}={v:.3f}")
+    return ":".join(rows)
+
+
+TINTS = {"green": (0.45, 1.0, 0.30), "red": (1.0, 0.28, 0.28), "purple": (0.78, 0.35, 1.0)}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("plan")
@@ -243,6 +313,7 @@ def main():
     segs = plan["segments"]
     src = plan["source"]
     sw, sh = probe(src)
+    autoframe(plan, src, sw, sh)
     words = json.load(open(plan["words"], encoding="utf-8")) if plan.get("words") else []
     to_out, total = src_to_out(segs)
 
@@ -268,22 +339,43 @@ def main():
             fl.append(f"color=white:s={W}x{H}:r={FPS}:d=0.25,format=rgba,fade=t=out:st=0.06:d=0.18:alpha=1,"
                       f"setpts=PTS+{ev(at)}/TB[fx{k}]")
             fl.append(f"[{cur}][fx{k}]overlay=0:0:eof_action=pass[e{k}]")
-        else:  # colour pulse: tint the picture (keeps detail), soft 0.1 s in, 0.3 s full, 0.3 s out
-            s = fx.get("strength", 1.0)
-            if fx.get("color", "green") == "red":
-                full = f"rr={1 + .35 * s:.2f}:gg={1 - .45 * s:.2f}:bb={1 - .45 * s:.2f}"
-                soft = f"rr={1 + .15 * s:.2f}:gg={1 - .2 * s:.2f}:bb={1 - .2 * s:.2f}"
-            else:
-                full = f"rr={1 - .45 * s:.2f}:gg={1 + .25 * s:.2f}:bb={1 - .55 * s:.2f}:rg={.15 * s:.2f}"
-                soft = f"rr={1 - .2 * s:.2f}:gg={1 + .1 * s:.2f}:bb={1 - .25 * s:.2f}"
-            fl.append(f"[{cur}]colorchannelmixer={full}:enable='between(t,{ev(at + .1)},{ev(at + .4)})',"
-                      f"colorchannelmixer={soft}:enable='between(t,{ev(at)},{ev(at + .1)})+between(t,{ev(at + .4)},{ev(at + .7)})'[e{k}]")
+        elif fx["type"] == "pulse":  # one-colour tint: 0.07 s in, hold, 0.2 s out
+            rgb = TINTS.get(fx.get("color", "green"), TINTS["green"])
+            hold = fx.get("dur", 0.45)
+            s = fx.get("strength", 0.92)
+            fl.append(f"[{cur}]colorchannelmixer={tint_matrix(rgb, s)}:enable='between(t,{ev(at + .07)},{ev(at + .07 + hold)})',"
+                      f"colorchannelmixer={tint_matrix(rgb, s * .5)}:enable='between(t,{ev(at)},{ev(at + .07)})"
+                      f"+between(t,{ev(at + .07 + hold)},{ev(at + .27 + hold)})'[e{k}]")
+        else:
+            continue
         cur = f"e{k}"
+
+    # sound effects: any effect can carry "sfx": "assets/sfx/<file>" (played at its time)
+    sfx_labels, n_in = [], len(segs)
+    for fx in plan.get("effects", []):
+        if not fx.get("sfx"):
+            continue
+        at = fx["at"] if "at" in fx else to_out(fx["at_src"])
+        if at is None:
+            continue
+        at += fx.get("sfx_offset", 0.0)
+        cmd += ["-i", fx["sfx"]]
+        lab = f"s{n_in}"
+        fl.append(f"[{n_in}:a]aresample=48000,aformat=channel_layouts=stereo,volume={fx.get('sfx_vol', 0.7)},"
+                  f"adelay={int(max(at, 0) * 1000)}:all=1[{lab}]")
+        sfx_labels.append(lab)
+        n_in += 1
 
     ass_ff = ass_path.replace("\\", "/").replace(":", "\\:")
     fonts_ff = FONTS.replace("\\", "/").replace(":", "\\:")
     fl.append(f"[{cur}]subtitles='{ass_ff}':fontsdir='{fonts_ff}'[vout]")
-    fl.append("[ac]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
+    if sfx_labels:  # duck nothing, just layer the effects on the dialogue
+        fl.append("[ac]aformat=channel_layouts=stereo[acs]")
+        fl.append("[acs]" + "".join(f"[{l}]" for l in sfx_labels) +
+                  f"amix=inputs={len(sfx_labels) + 1}:duration=first:normalize=0[amx]")
+        fl.append("[amx]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
+    else:
+        fl.append("[ac]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
 
     graph_path = os.path.splitext(plan["output"])[0] + ".filter.txt"
     open(graph_path, "w", encoding="utf-8").write(";\n".join(fl))

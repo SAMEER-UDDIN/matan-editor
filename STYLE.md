@@ -83,13 +83,17 @@ Rules:
 
 - **Punch-ins:** hard cut to a tighter crop of the same shot (no animated zoom). Used constantly to make one camera look like two.
 - **White flash:** on the biggest reaction, a 0.1 to 0.2 s white flash into the reaction close-up (seen in 5 of 16 shorts, e.g. T3N7bh52fDY at 13.5 s, RA0tfZAT1wE at 6.7 and 9.8 s).
-- **Colour pulse:** on a hype word, the whole frame gets a strong tint that ramps in over about 0.1 s, holds about 0.3 s and fades out by about 0.7 s. **Green** for hype (e.g. "MARVEL", "YEAH"), **red** for a punchline or roast (e.g. "SHORT" in RA0tfZAT1wE). Use at most 1 to 3 times per short.
+- **Colour pulse (clean one-colour tint):** on a key word the whole picture turns into a single colour (a duotone: brightness kept, all hues replaced by one colour, so it looks clean, not like a see-through colour layer on top). In about 0.07 s, hold 0.35 to 0.6 s, out in about 0.2 s. Captions stay their normal colour on top.
+  - **Green** for hype or when someone says "green" (e.g. "MARVEL", "YEAH").
+  - **Red** for a punchline, roast or a "no" (e.g. "SHORT" in RA0tfZAT1wE).
+  - **Purple** for weird or absurd moments.
+  - Use 2 to 4 per short, never two of the same colour back to back.
 - **Red tint:** a red-graded close-up for "cooked" or defeat reactions (JHnliNLIA4w).
 - No swipe, spin or glitch transitions. No camera shake added in edit (the shake is natural handheld footage).
 
 ## 6. Layouts and framing
 
-1. **Full-screen 9:16 crop** (default): crop the source to fill the frame, subject centred.
+1. **Full-screen 9:16 crop** (default): crop the source to fill the frame. **The person speaking must always be centred**: face horizontally in the middle, eyes about one third down the frame, never cut off at the edge. render.py does this with face detection: give each shot `"face": <rough x of the speaker>`.
 2. **Wide shot with blurred fill:** for 16:9 sources when the whole scene matters (openers, group shots). Scale the footage to fill the width and fill the empty bands (about 15 to 25% total, top and/or bottom) with a blurred, zoomed copy of the same footage.
 3. **Split screen 50/50 (top and bottom):** two people reacting to each other (person top, the people they're talking to bottom), or the streamer on top and what they're talking about on the bottom. Caption on the seam.
 
@@ -105,12 +109,20 @@ Rules:
 - Natural, bright, slightly punchy colours (average saturation about 0.35 to 0.5), no stylised grade except the effects in section 5.
 - No border, no frame, no logo or watermark.
 
-## 9. Audio (not measured)
+## 9. Audio and sound effects
 
-Audio could not be captured in the browser, so this section is a placeholder until a
-short can be studied with sound:
-- Original audio from the moment, no voiceover.
-- Default until confirmed: no background music, a short "whoosh" or impact sound on the white flash, loudness about -14 LUFS with speech peaks around -6 dB.
+- Original audio from the moment, no voiceover, no background music. Loudness -14 LUFS.
+- **Sound effects are required** (Matan's feedback, 2026-12-20). The channel reuses the same 3 to 5 sounds in almost every short:
+
+| Sound | When | File (assets/sfx/) |
+|---|---|---|
+| **Rizz** sound | a smooth, confident or charming line, often the last line | `rizz.*` |
+| **Ka-ching / cash register** | money, a win, a "you got cooked" moment | `cash.*` |
+| **Green-effect sound** | together with every green colour pulse | `green.*` |
+| **Deny sound** | someone says no, refuses, or is proven wrong | `deny.*` |
+
+- 3 to 5 sound effects per short, each lined up with a colour pulse, flash or the word it reacts to.
+- Effects sit under the dialogue (about 55 to 70% volume) and never cover a key word.
 
 ## 10. Ending
 

@@ -36,3 +36,7 @@ desktop.ini
 # YouTube sign-in cookies for yt-dlp (never commit)
 cookies.txt
 *.cookies.txt
+
+# Sound effects library is part of the setup
+!assets/sfx/*.wav
+!assets/sfx/*.mp3
