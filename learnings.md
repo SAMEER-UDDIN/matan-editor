@@ -5,6 +5,9 @@ Every rule here overrides STYLE.md when they disagree.
 
 ## 2026-12-22: feedback on fousey-fake-drake, sample 2 (framing)
 
+**Result: Matan's reply after sample 3 was "alright thats great". Use plans/fousey-fake-drake.json as the
+model for split-screen framing (he did not comment on the borrowed apology close-up).**
+
 1. **No empty wall above a head.** In every split shot the head (hat to chin) fills about 40 to 50% of its
    half and its top sits about 8% below the half's top edge; same idea in full-screen shots. Measure
    the head on a frame first, then set y, zoom and eye. Never crop the top of the head either.
