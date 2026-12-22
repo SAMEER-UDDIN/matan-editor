@@ -1,4 +1,4 @@
-﻿# STYLE.md (draft, waiting for Matan's approval)
+# STYLE.md (draft, waiting for Matan's approval)
 
 House style for Matan's Shorts, learned from the 16 latest Shorts on @KaiCenatLive
 (studied 2026-12-19). The reference channel is only a style example; never reuse its footage.
@@ -146,3 +146,39 @@ Rules:
 - `10_red_pulse_split_images.jpg`: red colour pulse, split screen showing a meme and a product image
 - `12_action_tags_silent.jpg`: a silent stretch told with action tags, including red
 - `13_speaker_colors_wide_blur.jpg`: white for the main person, yellow for the second speaker, wide layout with the caption near the top
+
+---
+
+# Style 1: "Matan Show Clips" (the simple style)
+
+Matan's pick for the first style to learn (2026-12-22). For a Style 1 short these rules win over
+sections 1 to 10 above. Editing reference: @matanlive 22D3qR-rKn4. Colour blink reference:
+ZUdM_6ak1rk at 0:01. Studied in the browser (frames every 0.1 s for those two, 30-frame sheets for
+15 more from @matanlive and @matanevenoff). Audio was not analysed.
+
+**Shape of the short**
+- Any length under 60 s. The 11 shorts @matanlive cut from the Fousey episode run 11 to 31 s.
+- Hook: the host's strangest question from the first word, no intro.
+- Flow: each line answers the one before it, everything else is cut. Lines can be skipped or
+  REORDERED when it builds better (D9kB9HFoGaM moves the party regret to the very end).
+- Turn: the insult or twist, then a white flash into the victim's silent reaction with a tag
+  (`*seething*`, `*shocked*`).
+- End: on that reaction or one last short line. No outro.
+
+**Cuts and zooms**
+- Full-frame 9:16 crop of ONE person at a time, cut to whoever speaks. 22D3qR-rKn4: cuts at 0.6,
+  1.2, 5.5, 7.5, 8.6, 11.5 and 14.9 s (8 shots in 15.9 s, about 2 s each).
+- Quick cutaway to the listener (about 0.6 s) inside a question, then back.
+- Cut zooms: hard punch-in on the same person for a strong line (YhlveW3kwrw, kpp-2Cz0DPA).
+- White flash: full white in one frame, fades out over about 0.4 s.
+- When something is mentioned, show it: small picture over the lower half, or a split screen.
+
+**Green and red blinks** (22D3qR-rKn4 has none; Matan wants them added from ZUdM_6ak1rk)
+- Whole picture goes to a full green or red tint in ONE frame, no hold, then fades evenly back to
+  normal over about 0.4 s. (Section 5's pulse holds 0.35 to 0.6 s; a blink does not.)
+- Lands on a key word (green) or a laugh/punchline (red). render.py's pulse needs a no-hold option.
+
+**Captions**
+- 2 to 4 words at a time, mostly lowercase, heavy rounded sans, black outline, centred at 50% height.
+- Fades in over about 0.1 s. White = host, yellow = guest, green = third person.
+- Swearing is censored with `*`; reactions use `*tags*`.
