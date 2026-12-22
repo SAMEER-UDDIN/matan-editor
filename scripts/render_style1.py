@@ -13,9 +13,14 @@ Plan (JSON), all "in"/"out" are SOURCE seconds; everything else is by shot or OU
      "cap": [[0.0, 0.5, "white", "what was the"], ...],          # seconds from the start of the shot
      "bottom": {"still": 2259.05, "box": [0.58, 0.15, 1.0, 0.81], "to": 1.1}   # frozen source frame, OR
      "bottom": {"image": "assets/overlays/x.png"}                                 # a picture, OR
+     "bottom": {"live": [x, y, zoom, to], "bw": true}   # second person, live from the same camera frame, OR
      "bottom": {"battery": [100, 1], "label": "Fousey's energy"}}
   ]
 }
+A caption may have a 5th value: its height in pixels (default 960). "tail": seconds of sound that ring on
+into the next shot (default 0.06). Shots that follow on in the source share one unbroken piece of sound.
+Frames from another camera at the edge of a shot are replaced automatically; a camera cut in the middle of
+a shot stops the render.
 With "bottom" the footage fills the top half and the overlay the bottom half, caption on the seam.
 """
 import argparse
@@ -67,8 +72,49 @@ def frame_at(src, t):
     return im
 
 
+def small(im):
+    return cv2.cvtColor(cv2.resize(im, (64, 36), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY).astype(np.int16)
+
+
+def camera_range(src, s, sfps):
+    """First and last source frame (counted from the shot's start) that belong to the shot's own camera."""
+    c = cv2.VideoCapture(src)
+    c.set(cv2.CAP_PROP_POS_FRAMES, round(s["in"] * sfps))
+    last = int((s["n"] - 1) * sfps / FPS)
+    lo, hi, prev = 0, last, None
+    for i in range(last + 1):
+        ok, im = c.read()
+        if not ok:
+            break
+        g = small(im)
+        if prev is not None and np.abs(g - prev).mean() > 15:
+            if i <= 8:
+                lo = i
+            elif i >= last - 8:
+                hi = min(hi, i - 1)
+            else:
+                raise SystemExit(f"camera cut inside shot {s['in']}-{s['out']} at {s['in'] + i / sfps:.3f}: split it")
+        prev = g
+    return lo, hi
+
+
 def ass_t(t):
     return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
+
+
+def timeline(shots):
+    """Give every shot its frame count and start time; returns the total number of frames."""
+    pos = 0
+    for i, s in enumerate(shots):  # whole frames, so picture and sound stay in step
+        q = shots[i - 1] if i else None
+        s["join"] = bool(q and abs(s["in"] - q["out"]) < .02 and not s.get("mute") and not q.get("mute")
+                         and s.get("gain", 1) == q.get("gain", 1))
+        if s["join"]:
+            s["in"] = q["in"] + q["n"] / FPS
+        s["n"] = max(1, round((s["out"] - s["in"]) * FPS))
+        s["t0"] = pos / FPS
+        pos += s["n"]
+    return pos
 
 
 def main():
@@ -80,18 +126,15 @@ def main():
     plan = json.load(open(a.plan, encoding="utf-8-sig"))
     src, out, shots = plan["source"], plan["output"], plan["shots"]
     base = os.path.splitext(out)[0]
-    pos = 0
-    for s in shots:  # whole frames, so picture and sound stay in step
-        s["n"] = max(1, round((s["out"] - s["in"]) * FPS))
-        s["t0"] = pos / FPS
-        pos += s["n"]
+    pos = timeline(shots)
     total = pos / FPS
 
     ev = []
     for s in shots:
-        for c0, c1, col, txt in s.get("cap", []):
-            b, e = s["t0"] + c0, min(s["t0"] + c1, s["t0"] + s["n"] / FPS)
-            ev.append(f"Dialogue: 0,{ass_t(b)},{ass_t(e)},C,,0,0,0,,{{\\pos(540,960)\\1c{COL[col]}\\fad(50,0)"
+        for c0, c1, col, txt, *y in s.get("cap", []):
+            # snapped to frames, a hair early, so a caption never hangs over into the next shot
+            b, e = (max(0, s["t0"] + min(round(c * FPS), s["n"]) / FPS - .015) for c in (c0, c1))
+            ev.append(f"Dialogue: 0,{ass_t(b)},{ass_t(e)},C,,0,0,0,,{{\\pos(540,{y[0] if y else 960})\\1c{COL[col]}"
                       f"\\fscx88\\fscy88\\t(0,80,\\fscx100\\fscy100)}}{txt}")
         bat = (s.get("bottom") or {}).get("battery")
         if bat:  # label and falling percentage, in the caption font
@@ -108,17 +151,25 @@ def main():
             "-1,0,1,8,4,5,20,20,0,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
     open(base + ".ass", "w", encoding="utf-8").write(head + "\n".join(ev) + "\n")
 
-    # sound: every shot's own audio with tiny fades, plus the effects
-    ins, fl, labs = [], [], []
-    for i, s in enumerate(shots):
-        d = s["n"] / FPS
+    # sound: one unbroken piece per run of shots that follow on in the source; each rings on under the next
+    ins, fl, segs, labs = [], [], [], []
+    for s in shots:
+        if s["join"]:
+            segs[-1][1] += s["n"] / FPS
+            segs[-1][2] = s
+        elif not s.get("mute"):
+            segs.append([s, s["n"] / FPS, s])
+    for i, (s, d, last) in enumerate(segs):
+        d += last.get("tail", .06)
         ins += ["-ss", f"{s['in']:.4f}", "-t", f"{d:.4f}", "-i", src]
-        g = 0 if s.get("mute") else s.get("gain", 1.0)
-        fl.append(f"[{i+1}:a]aresample=48000,aformat=channel_layouts=stereo,volume={g},apad,atrim=0:{d:.4f},"
-                  f"afade=t=in:d=0.012,afade=t=out:st={d-.012:.4f}:d=0.012,asetpts=PTS-STARTPTS[a{i}]")
-    fl.append("".join(f"[a{i}]" for i in range(len(shots))) + f"concat=n={len(shots)}:v=0:a=1,"
+        fade = last.get("tail", .06) + .02
+        fl.append(f"[{i+1}:a]aresample=48000,aformat=channel_layouts=stereo,volume={s.get('gain', 1.0)},atrim=0:{d:.4f},"
+                  f"afade=t=in:d=0.015,afade=t=out:st={d-fade:.4f}:d={fade:.4f},asetpts=PTS-STARTPTS,"
+                  f"adelay={round(s['t0'] * 48000)}S:all=1[a{i}]")
+    fl.append("".join(f"[a{i}]" for i in range(len(segs))) + f"amix=inputs={len(segs)}:duration=longest:normalize=0,"
+              f"apad=whole_dur={total:.4f},atrim=0:{total:.4f},"
               "acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2[voice]")
-    k = len(shots) + 1
+    k = len(segs) + 1
     for s in shots:
         for name, at, vol in s.get("sfx", []):
             ins += ["-i", f"assets/sfx/{name}.wav"]
@@ -139,6 +190,10 @@ def main():
     pool = ThreadPoolExecutor(8)
     cap = cv2.VideoCapture(src)
     sfps = cap.get(cv2.CAP_PROP_FPS)
+    with ThreadPoolExecutor(4) as pp:
+        ranges = list(pp.map(lambda s: camera_range(src, s, sfps), shots))
+    for s, rg in zip(shots, ranges):
+        s["cam"] = rg
     for s in shots:
         bot = s.get("bottom")
         still = None
@@ -161,6 +216,11 @@ def main():
                 if "battery" in bot:
                     b0, b1 = bot["battery"]
                     low = battery(W, H // 2, b0 + (b1 - b0) * min(1, p * 1.15))
+                elif "live" in bot:
+                    lx, ly, z0, z1 = bot["live"]
+                    low = warp(im, W, H // 2, lx, ly, z0 + (z1 - z0) * p, .42)
+                    if bot.get("bw"):
+                        low = cv2.cvtColor(cv2.cvtColor(low, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
                 else:
                     low = warp(still, W, H // 2, .5, .5, 1 + (bot.get("to", 1.08) - 1) * p, .5)
                 fr = np.vstack([fr, low])
@@ -179,8 +239,9 @@ def main():
 
         def frames():
             done, im = -1, None
+            lo, hi = s["cam"]
             for f in range(s["n"]):
-                while done < int(f * sfps / FPS):
+                while done < min(max(int(f * sfps / FPS), lo), hi):
                     ok, new = cap.read()
                     im = new if ok else im
                     done += 1

@@ -3,6 +3,21 @@
 Corrections and preferences from Matan's feedback on each edit. Newest first.
 Every rule here overrides STYLE.md when they disagree.
 
+## 2026-12-22: feedback on fousey-fake-drake, sample 1 ("alot of mistakes")
+
+1. **Never a mismatched frame at a cut.** One frame of the previous camera leaked in at three cuts.
+   render_style1.py now replaces such frames itself; still run
+   `python scripts/check_cuts.py PLAN VIDEO OUT.jpg` on every export and look at every cut.
+2. **Never cut the end off a sentence.** Let every sentence finish; jump cuts must sound smooth. Keep
+   neighbouring shots continuous in the source where possible (the sound is then unbroken), and
+   re-transcribe the export to catch clipped words ("intern" for "internet").
+3. **Overlays must be funny in a funny clip.** The July 15 calendar card was "childish": no plain graphics
+   cards. Use people's faces and reactions (black-and-white sad face, live reaction, look-alikes).
+4. **Opening:** if Matan speaks first, show the guest listening too (Matan on top, guest live below:
+   `"bottom": {"live": [x, y, zoom, to]}`). If the guest speaks first, don't show Matan.
+5. That Matan-over-guest framing can be used anywhere else it fits.
+6. The story must be hooky and smooth and give a reason to watch until the end: finish on a payoff.
+
 ## 2026-12-22: Matan's brief for Style 1 (fousey-exorcism, sample 1)
 
 **Result: Matan said sample 1 "was really gud", no changes asked. Use plans/fousey-exorcism.json as the

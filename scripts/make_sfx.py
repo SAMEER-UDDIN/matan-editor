@@ -53,3 +53,11 @@ save("whoosh", noise(.35, 300, 4000) * np.sin(np.pi * x / .35) ** 3)
 # ding: small green-blink chime
 x = t(.7)
 save("ding", (np.sin(2 * np.pi * 1318 * x) + .5 * np.sin(2 * np.pi * 1976 * x)) * np.exp(-x * 7))
+# crickets: awkward silence
+x = t(1.6)
+save("crickets", np.sin(2 * np.pi * 4300 * x) * (np.sin(2 * np.pi * 27 * x) > 0) * np.clip(np.sin(2 * np.pi * 1.9 * x) * 3, 0, 1))
+# sadpiano: slow falling notes for a fake emotional moment
+x = t(3.4)
+save("sadpiano", sum(np.where(x >= at, sum(a * np.sin(2 * np.pi * f * h * (x - at)) for h, a in [(1, 1), (2, .4), (3, .15)])
+                              * np.exp(-np.maximum(x - at, 0) * 1.8) * np.clip((x - at) * 200, 0, 1), 0)
+                     for at, f in [(0, 220), (0, 440), (.75, 392), (1.5, 349.2), (1.5, 174.6), (2.25, 329.6)]))
