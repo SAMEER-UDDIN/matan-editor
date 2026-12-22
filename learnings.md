@@ -5,6 +5,9 @@ Every rule here overrides STYLE.md when they disagree.
 
 ## 2026-12-22: Matan's brief for Style 1 (fousey-exorcism, sample 1)
 
+**Result: Matan said sample 1 "was really gud", no changes asked. Use plans/fousey-exorcism.json as the
+model for the next Style 1 shorts (pacing, zooms, blinks, overlays, sounds).**
+
 1. Edits need slow zoom-ins AND zoom-outs, cut zooms, captions, green and red blinks, and low-key
    funny sound effects where they help.
 2. **Overlays:** footage on top, picture or clip in the bottom half (reference D9kB9HFoGaM). Pictures
