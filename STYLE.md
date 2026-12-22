@@ -185,3 +185,47 @@ ZUdM_6ak1rk at 0:01. Studied in the browser (frames every 0.1 s for those two, 3
 
 **How to render it:** `scripts/render_style1.py` (plan format at the top of the file; example:
 plans/fousey-exorcism.json). Caption font: Poppins Black. Sound effects come from `scripts/make_sfx.py`.
+
+---
+
+# Style 2: "Headline Frame"
+
+Matan's pick (2026-12-22). When Matan asks for a sequence or an edit "in style number two", use this, and
+these rules win over everything above. Reference: @MatanEvenShorts dv_Tt_iIqAY. Checked against GD3eDmVqPOo
+(5.6M views), be9bNuaeYPA, 4nS4bGIkYKU, 2HSqRSgYV_I and tqycRDbI5Zg from the same channel. Studied in the
+browser, frame by frame; pictures only. Only the loudness of dv_Tt_iIqAY was read: no steady music bed shows
+in the gaps between words, and which sounds sit under the tags at 10.6 to 12.5 s is not known.
+
+**Layout (1080 x 1920, never changes during the short)**
+- Plain black background. Video in a rounded box: x 68 to 1012, y 485 to 1435 (944 x 950, corner radius 55).
+- Headline above the box from the first to the last frame: 2 short centred lines (sometimes 1), capital
+  letters 52 px high, centred at y 306 and 382. Nothing below the box.
+
+**Headline**
+- 4 to 8 words, Every Word Capitalised, no emoji or full stop. White with 1 or 2 key phrases in yellow or red.
+- It teases the joke without giving away the punchline: "He Locked In For One Second", "The Only One Who
+  Caught Him", "She Just Accepted It", "When Island Boy Got Humbled".
+
+**Sequence**
+- 8 to 24 s (the six run 8.0, 9.2, 9.7, 13.8, 14.2 and 24.3 s). One question or claim, one exchange, one payoff.
+- Opens on the first word, no intro. Usually Matan's question; sometimes the guest's line that he answers.
+- Each line answers the one before. Dead air is cut out.
+- Ends on the last word of the payoff, or on a silent reaction of 0.5 to 1 s, sometimes with a tag
+  (`*Shocked*`). No outro, and it loops straight back into the first word.
+
+**Cuts and framing**
+- Hard cuts only, to whoever is speaking. No flash, no blinks, no slow zoom, no split screen, no pictures.
+- Few cuts: dv_Tt_iIqAY has 8 shots in 14.2 s (cuts at 3.25, 5.5, 6.6, 8.35, 9.6, 10.45, 11.55), two of them
+  jump cuts inside one answer. One shot can hold 5 to 7 s when the line is good (2HSqRSgYV_I, GD3eDmVqPOo).
+- Head and upper body of the speaker, centred, eyes about 30% down the box. Go to a two-shot when people
+  touch or act together, and to a closer shot on the last reaction.
+
+**Captions**
+- 1 to 3 words, centred at y 962 (the middle of the box), capitals about 46 px high, heavy rounded sans, black
+  outline with a small shadow. They hard cut in and out: no fade, no pop.
+- Matan is YELLOW and the guest GREEN (not the same as Style 1). A third speaker is red.
+- Tags in `*Asterisks*` for actions: white, red for the funny one, or the colour of the person reacting.
+- Swearing is censored with `*`.
+
+**How to render it:** `scripts/render_style2.py` (same plan as Style 1 plus `"title"`; it refuses blinks,
+flashes and overlays). Example: plans/style2-test.json. Then check cuts, captions and loudness as usual.

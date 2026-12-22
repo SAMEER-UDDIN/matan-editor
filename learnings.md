@@ -3,6 +3,12 @@
 Corrections and preferences from Matan's feedback on each edit. Newest first.
 Every rule here overrides STYLE.md when they disagree.
 
+## 2026-12-22: Style 2 chosen (headline frame)
+
+Matan picked dv_Tt_iIqAY and said: when asked to sequence and edit in "style number two", do this kind of
+editing. Rules are in STYLE.md, "Style 2". The black space above and below the box is part of this style, so
+"no big empty space" applies inside the box only. plans/style2-test.json is a look test, not an approved short.
+
 ## 2026-12-22: feedback on fousey-fake-drake, sample 2 (framing)
 
 **Result: Matan's reply after sample 3 was "alright thats great". Use plans/fousey-fake-drake.json as the
