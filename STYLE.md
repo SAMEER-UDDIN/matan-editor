@@ -176,9 +176,12 @@ ZUdM_6ak1rk at 0:01. Studied in the browser (frames every 0.1 s for those two, 3
 **Green and red blinks** (22D3qR-rKn4 has none; Matan wants them added from ZUdM_6ak1rk)
 - Whole picture goes to a full green or red tint in ONE frame, no hold, then fades evenly back to
   normal over about 0.4 s. (Section 5's pulse holds 0.35 to 0.6 s; a blink does not.)
-- Lands on a key word (green) or a laugh/punchline (red). render.py's pulse needs a no-hold option.
+- Lands on a key word (green) or a laugh/punchline (red). Use `"blink"` in scripts/render_style1.py.
 
 **Captions**
 - 2 to 4 words at a time, mostly lowercase, heavy rounded sans, black outline, centred at 50% height.
 - Fades in over about 0.1 s. White = host, yellow = guest, green = third person.
 - Swearing is censored with `*`; reactions use `*tags*`.
+
+**How to render it:** `scripts/render_style1.py` (plan format at the top of the file; example:
+plans/fousey-exorcism.json). Caption font: Poppins Black. Sound effects come from `scripts/make_sfx.py`.

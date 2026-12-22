@@ -1,7 +1,17 @@
-﻿# learnings.md
+# learnings.md
 
 Corrections and preferences from Matan's feedback on each edit. Newest first.
 Every rule here overrides STYLE.md when they disagree.
+
+## 2026-12-22: Matan's brief for Style 1 (fousey-exorcism, sample 1)
+
+1. Edits need slow zoom-ins AND zoom-outs, cut zooms, captions, green and red blinks, and low-key
+   funny sound effects where they help.
+2. **Overlays:** footage on top, picture or clip in the bottom half (reference D9kB9HFoGaM). Pictures
+   are welcome too (reference 2AbdIKDL2yo). Use them freely when they fit, never force them.
+3. Check speakers against the real audio before writing captions: YouTube's transcript gave a Matan
+   line to Fousey. Re-transcribe the finished export too, it caught a wrong first caption.
+4. Look in the long itself for overlay pictures first (the fan's selfies were already in it).
 
 ## 2026-12-20: feedback on short #1 (tarczynski-gray-aliens)
 
