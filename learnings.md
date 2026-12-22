@@ -3,6 +3,15 @@
 Corrections and preferences from Matan's feedback on each edit. Newest first.
 Every rule here overrides STYLE.md when they disagree.
 
+## 2026-12-22: feedback on fousey-fake-drake, sample 2 (framing)
+
+1. **No empty wall above a head.** In every split shot the head (hat to chin) fills about 40 to 50% of its
+   half and its top sits about 8% below the half's top edge; same idea in full-screen shots. Measure
+   the head on a frame first, then set y, zoom and eye. Never crop the top of the head either.
+2. **Whoever is talking is the one the camera is on, centred.** If the real camera cuts the speaker off,
+   use clear footage of the same person talking from the same scene (`"pic"`: picture from there, sound
+   from "in"), picked so mouth and hands fit the words, and tell Matan.
+
 ## 2026-12-22: feedback on fousey-fake-drake, sample 1 ("alot of mistakes")
 
 1. **Never a mismatched frame at a cut.** One frame of the previous camera leaked in at three cuts.

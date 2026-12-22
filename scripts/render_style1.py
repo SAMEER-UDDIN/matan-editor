@@ -13,10 +13,11 @@ Plan (JSON), all "in"/"out" are SOURCE seconds; everything else is by shot or OU
      "cap": [[0.0, 0.5, "white", "what was the"], ...],          # seconds from the start of the shot
      "bottom": {"still": 2259.05, "box": [0.58, 0.15, 1.0, 0.81], "to": 1.1}   # frozen source frame, OR
      "bottom": {"image": "assets/overlays/x.png"}                                 # a picture, OR
-     "bottom": {"live": [x, y, zoom, to], "bw": true}   # second person, live from the same camera frame, OR
+     "bottom": {"live": [x, y, zoom, to, eye], "bw": true}   # second person, live from the same camera frame, OR
      "bottom": {"battery": [100, 1], "label": "Fousey's energy"}}
   ]
 }
+"pic": source seconds of other footage to show (top half with "bottom") while the sound stays at "in".
 A caption may have a 5th value: its height in pixels (default 960). "tail": seconds of sound that ring on
 into the next shot (default 0.06). Shots that follow on in the source share one unbroken piece of sound.
 Frames from another camera at the edge of a shot are replaced automatically; a camera cut in the middle of
@@ -207,18 +208,18 @@ def main():
             still = still[int(b[1] * h0):int(b[3] * h0), int(b[0] * w0):int(b[2] * w0)]
         cap.set(cv2.CAP_PROP_POS_FRAMES, round(s["in"] * sfps))
 
-        def draw(im, f, s=s, bot=bot, still=still):
+        def draw(im, top, f, s=s, bot=bot, still=still):
             p = f / max(1, s["n"] - 1)
             z = s["zoom"] + (s.get("to", s["zoom"]) - s["zoom"]) * p
             hh = H // 2 if bot else H
-            fr = warp(im, W, hh, s["x"], s["y"], z, s.get("eye", EYE))
+            fr = warp(top, W, hh, s["x"], s["y"], z, s.get("eye", EYE))
             if bot:
                 if "battery" in bot:
                     b0, b1 = bot["battery"]
                     low = battery(W, H // 2, b0 + (b1 - b0) * min(1, p * 1.15))
                 elif "live" in bot:
-                    lx, ly, z0, z1 = bot["live"]
-                    low = warp(im, W, H // 2, lx, ly, z0 + (z1 - z0) * p, .42)
+                    lx, ly, z0, z1, *le = bot["live"]
+                    low = warp(im, W, H // 2, lx, ly, z0 + (z1 - z0) * p, le[0] if le else .42)
                     if bot.get("bw"):
                         low = cv2.cvtColor(cv2.cvtColor(low, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
                 else:
@@ -237,18 +238,28 @@ def main():
                     fr = np.clip(fr * (1 - m) + 255 * m, 0, 255).astype(np.uint8)
             return fr
 
+        pic = None
+        if "pic" in s:
+            pic = cv2.VideoCapture(src)
+            pic.set(cv2.CAP_PROP_POS_FRAMES, round(s["pic"] * sfps))
+            camera_range(src, {**s, "in": s["pic"]}, sfps)  # stops the render on a camera cut inside it
+
         def frames():
-            done, im = -1, None
+            done, im, pdone, top = -1, None, -1, None
             lo, hi = s["cam"]
             for f in range(s["n"]):
                 while done < min(max(int(f * sfps / FPS), lo), hi):
                     ok, new = cap.read()
                     im = new if ok else im
                     done += 1
-                yield im, f
+                while pic and pdone < int(f * sfps / FPS):
+                    ok, new = pic.read()
+                    top = new if ok else top
+                    pdone += 1
+                yield im, top if pic else im, f
         jobs = deque()
-        for im, f in frames():
-            jobs.append(pool.submit(draw, im, f))
+        for im, top, f in frames():
+            jobs.append(pool.submit(draw, im, top, f))
             if len(jobs) >= 16:
                 ff.stdin.write(jobs.popleft().result().tobytes())
         while jobs:
